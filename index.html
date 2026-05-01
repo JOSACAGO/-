@@ -1,0 +1,180 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Karaoke TikTok PRO</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+}
+
+/* VIDEO DE FONDO */
+#bgVideo {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  filter: brightness(0.5);
+}
+
+/* CONTENEDOR */
+#container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+/* TEXTO */
+.line {
+  font-size: 42px;
+  color: rgba(255,255,255,0.3);
+  animation: fadeIn 0.5s ease;
+}
+
+/* PALABRAS */
+.word {
+  display: inline-block;
+  margin: 5px;
+  position: relative;
+  transition: transform 0.3s;
+}
+
+.word span {
+  position: relative;
+  z-index: 2;
+}
+
+/* EFECTO KARAOKE */
+.word::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg,#00ffcc,#00aaff);
+  z-index: 1;
+  transition: width 0.2s linear;
+}
+
+.word.active {
+  color: white;
+  transform: scale(1.2);
+  text-shadow: 0 0 20px #00ffcc;
+}
+
+.word.active::after {
+  width: 100%;
+}
+
+/* ANIMACIONES */
+@keyframes fadeIn {
+  from {opacity:0; transform:translateY(30px);}
+  to {opacity:1; transform:translateY(0);}
+}
+
+/* MOVIMIENTO TIPO CÁMARA */
+#container {
+  animation: zoom 10s infinite alternate ease-in-out;
+}
+
+@keyframes zoom {
+  from {transform: scale(1);}
+  to {transform: scale(1.1);}
+}
+
+audio {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<video id="bgVideo" autoplay muted loop>
+  <source src="fondo.mp4" type="video/mp4">
+</video>
+
+<div id="container">
+  <div id="lyrics"></div>
+</div>
+
+<audio id="audio">
+  <source src="busca_por_dentro.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const lyrics = [
+  { time: 2.0, words: ["No","sé","decir","te","quiero"] },
+  { time: 4.8, words: ["pero","me","entrego"] },
+  { time: 7.5, words: ["Pocas","palabras","al","hablar"] },
+  { time: 11.0, words: ["pero","sincero"] },
+  { time: 15.0, words: ["Busca","por","dentro"] },
+  { time: 18.5, words: ["todos","mis","sentimientos"] }
+];
+
+const audio = document.getElementById("audio");
+const lyricsDiv = document.getElementById("lyrics");
+
+let currentLine = 0;
+
+/* INICIAR */
+window.onclick = () => {
+  audio.play();
+};
+
+function renderLine() {
+  lyricsDiv.innerHTML = "";
+
+  let line = document.createElement("div");
+  line.className = "line";
+
+  lyrics[currentLine].words.forEach(word => {
+    let span = document.createElement("span");
+    span.className = "word";
+    span.innerHTML = `<span>${word}</span>`;
+    line.appendChild(span);
+  });
+
+  lyricsDiv.appendChild(line);
+}
+
+function update(time) {
+  let words = document.querySelectorAll(".word");
+
+  let start = lyrics[currentLine].time;
+  let end = lyrics[currentLine + 1]?.time || start + 3;
+
+  let progress = (time - start) / (end - start);
+  let index = Math.floor(progress * words.length);
+
+  words.forEach((w, i) => {
+    if (i <= index) w.classList.add("active");
+  });
+}
+
+audio.ontimeupdate = () => {
+  let t = audio.currentTime;
+
+  if (currentLine < lyrics.length - 1 && t >= lyrics[currentLine + 1].time) {
+    currentLine++;
+    renderLine();
+  }
+
+  update(t);
+};
+
+renderLine();
+</script>
+
+</body>
+</html>
+```
